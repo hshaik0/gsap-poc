@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+/*
+ * ============================================================================
+ * BARBARIAN NEXT — Design tokens (Tailwind v4 CSS-first config)
+ * ----------------------------------------------------------------------------
+ * A single source of truth for the visual language: a void-black canvas,
+ * warm "bone" typography and a plasma accent system (violet → cyan → ember).
+ * Every token is exposed as a Tailwind utility (e.g. `bg-ink`, `text-bone`).
+ * ============================================================================
+ */
+@theme {
+  /*
+   * LIGHT THEME — semantic surfaces stay named `ink` (page/background) and
+   * `bone` (foreground/text); only their *values* flip. This keeps every
+   * component's class names meaningful (bg-ink = page, text-bone = text)
+   * while presenting a warm "paper" canvas with deep ink type.
+   */
+  --color-ink: #f4f1ea; /* page / background  */
+  --color-ink-soft: #ece7dd; /* alternate sections */
+  --color-ink-raised: #fcfbf8; /* elevated cards     */
+  --color-bone: #15151b; /* primary text       */
+  --color-bone-dim: #56524b; /* secondary text     */
+  --color-bone-faint: #918c81; /* tertiary text      */
+
+  /* Plasma accent spectrum — retuned to read on light surfaces */
+  --color-plasma: #5b3df5; /* electric violet  */
+  --color-cyan: #0792b0; /* deep azure       */
+  --color-ember: #f2491f; /* warm ember       */
+  --color-acid: #c9f73c; /* acid (fills/orbs)*/
+
+  /* Typography */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  /* Fluid display scale (clamp-based, viewport responsive) */
+  --text-mega: clamp(3.5rem, 16vw, 18rem);
+  --text-giant: clamp(2.75rem, 11vw, 11rem);
+  --text-huge: clamp(2.25rem, 7vw, 6rem);
+  --text-display: clamp(1.75rem, 4.5vw, 3.5rem);
+
+  /* Motion eases (mirrored in gsap.config.ts) */
+  --ease-barbarian: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Easing for radial spotlights */
+  --shadow-glow: 0 0 80px -20px var(--color-plasma);
+}
+
+/* ---------------------------------------------------------------------------
+ * Base layer
+ * ------------------------------------------------------------------------- */
+@layer base {
+  :root {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: auto; /* GSAP/ScrollTrigger owns scroll choreography */
+    background-color: var(--color-ink);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-display);
+    font-feature-settings: "ss01", "cv01";
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-plasma);
+    color: var(--color-ink);
+  }
+
+  /* Custom thin scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-ink);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d2cabb;
+    border-radius: 999px;
+  }
+
+  /* Hide native cursor only on fine-pointer devices (custom glow takes over) */
+  @media (pointer: fine) {
+    body[data-cursor="on"] {
+      cursor: none;
+    }
+    body[data-cursor="on"] a,
+    body[data-cursor="on"] button {
+      cursor: none;
+    }
+  }
+
+  h1, h2, h3, h4 {
+    margin: 0;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Utilities
+ * ------------------------------------------------------------------------- */
+@layer utilities {
+  /*
+   * Each split character/word wraps in its own clipping mask for the rise-in
+   * reveal. The mask MUST be inline-block (not block) so tokens flow
+   * horizontally next to each other instead of stacking vertically.
+   */
+  .reveal-line {
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: bottom;
+  }
+  .reveal-token {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Plasma gradient text */
+  .text-plasma {
+    background: linear-gradient(
+      100deg,
+      var(--color-bone) 0%,
+      var(--color-cyan) 45%,
+      var(--color-plasma) 75%,
+      var(--color-ember) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .gpu {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  /* Film-grain texture, animated for life */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Reduced motion — collapse all transforms/opacity to a calm, static state
+ * ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
